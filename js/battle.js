@@ -26,7 +26,7 @@ const WHY={
   endgame:['With few pieces left, this is the only move that keeps the win.','कम मोहरे बचे हैं, और केवल यही चाल जीत बनाए रखती है।'],
   any:['This is the only move that wins. Every other move lets the opponent escape.','केवल यही चाल जीतती है। बाकी हर चाल में विरोधी बच निकलता है।']};
 const ORDER=['backrank','mate','sacrifice','fork','discovered','skewer','pin','promotion','hanging','endgame'];
-export function explain(p){const k=ORDER.filter(x=>p.t.includes(x)).slice(0,2),g=new Chess(p.fen),u=uci(p.line.split(' ')[0]),m=g.move(u);
+export function explain(p){if(p.own)return p.hint?[p.hint]:[];const k=ORDER.filter(x=>p.t.includes(x)).slice(0,2),g=new Chess(p.fen),u=uci(p.line.split(' ')[0]),m=g.move(u);
   const first=L()?`${m.san}: ${pieceName(m.piece)} ${m.to} पर जाता है`+(m.captured?` और ${pieceName(m.captured)} को मारता है।`:'।'):`${m.san}: the ${pieceName(m.piece)} goes to ${m.to}`+(m.captured?` and takes the ${pieceName(m.captured)}.`:'.');
   return[first,...(k.length?k:['any']).map(x=>tr(WHY[x]))]}
 
@@ -44,19 +44,19 @@ function timer(o,total,onEnd){const box=$('.clock',o);if(!total||!clock()){box.h
 
 /* opts: p puzzle, title, foe, time, hints, rooks, shield. Resolves {win,left,hintsUsed,rookUsed,shieldUsed} */
 export function puzzleBattle({p,title,foe,time=80,hints=0,rooks=0,shield=0,train=false}){return new Promise(done=>{
-  const side=p.fen.split(' ')[1],line=p.line.split(' '),o=shell(title,foe),task=$('.task',o),acts=$('.acts',o),after=$('.after',o);let i=0,over=false,hu=0,ru=0,su=0,helped=false;
+  const side=p.fen.split(' ')[1],line=p.line.split(' '),o=shell(title,foe),task=$('.task',o),acts=$('.acts',o),after=$('.after',o);const mv=[];let i=0,over=false,hu=0,ru=0,su=0,helped=false;
   task.textContent=t(side==='w'?'yourmoveW':'yourmoveB');
   const B=new Board($('#bd'),{fen:p.fen,side,onMove});
   const T=train?{left:()=>60,add(){},stop(){},pause(){}}:timer(o,time,()=>finish(false,t('timeout',{b:best()})));
   const best=()=>{const g=new Chess(p.fen);for(let k=0;k<i;k++)g.move(uci(line[k]));return g.move(uci(line[i])).san};
   const bar=()=>{acts.replaceChildren();if(hints-hu>0)acts.append(btn(t('hintB',{n:hints-hu}),()=>{hu++;helped=true;B.hint(line[i].slice(0,2));bar()}));if(rooks-ru>0&&clock()&&!train)acts.append(btn(t('rookB'),()=>{ru++;T.add(20);bar()}));acts.append(btn(t('giveup'),()=>finish(false,t('gaveup',{b:best()})),'quiet'))};bar();B.on=true;
   async function onMove(m){if(over)return;const san=(()=>{const g=new Chess(B.g.fen());return g.move({...m,promotion:m.promotion||'q'})})(),u=m.from+m.to+(m.promotion||''),mate=san.san.includes('#');
-    if(u===line[i]||mate){B.move(m);B.on=false;if(mate||i+1>=line.length)return finish(true);i++;task.textContent=t('keep');await wait(450);if(over)return;B.move(uci(line[i]));i++;B.on=true;return}
+    if(u===line[i]||mate){mv.push(u);B.move(m);B.on=false;if(mate||i+1>=line.length)return finish(true);i++;task.textContent=t('keep');await wait(450);if(over)return;B.move(uci(line[i]));i++;B.on=true;return}
     if(shield-su>0){su++;play('bad');task.textContent=t('forgiven');B.pick(null);return}
     const b=best();B.on=false;B.move(m);finish(false,t('wrong',{m:san.san,b}))}
   function finish(win,msg=''){if(over)return;over=true;B.on=false;T.stop();acts.replaceChildren();play(win?'win':'lose');o.firstChild.classList.add(win?'good':'bad');task.textContent=msg;
-    const res={win,left:T.left(),hintsUsed:hu,rookUsed:ru,shieldUsed:su,helped};
-    after.innerHTML=`<h3></h3><div class="why"><b></b></div>`;$('h3',after).textContent=t(win?'solved':'failed');$('.why b',after).textContent=t('why');for(const s of explain(p)){const q=document.createElement('p');q.textContent=s;$('.why',after).append(q)}
+    const res={win,left:T.left(),hintsUsed:hu,rookUsed:ru,shieldUsed:su,helped,moves:mv};
+    after.innerHTML=`<h3></h3><div class="why"><b></b></div>`;$('h3',after).textContent=t(win?'solved':'failed');$('.why b',after).textContent=t('why');const ex=explain(p);$('.why',after).hidden=!ex.length;for(const s of ex){const q=document.createElement('p');q.textContent=s;$('.why',after).append(q)}
     const row=document.createElement('div');row.className='acts';let busy=false;row.append(btn(t('go'),()=>{leave();done(res)},'main'),btn(t('showsol'),async()=>{if(busy)return;busy=true;B.load(p.fen);for(const u of line){await wait(900);if(!B.el.isConnected)return;B.move(uci(u))}busy=false}));after.append(row);row.firstChild.focus({preventScroll:true});
     if(!win){busy=true;setTimeout(async()=>{if(!B.el.isConnected)return;B.load(p.fen);for(const u of line){await wait(900);if(!B.el.isConnected)return;B.move(uci(u))}busy=false},1100)}}
   window.__battle={B,line,idx:()=>i};
