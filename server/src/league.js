@@ -15,7 +15,7 @@ export class League extends DurableObject{
   // Errors cross to the worker as plain values.
   async run(fn,...a){try{return{ok:await this[fn](...a)}}catch(e){if(e instanceof Bad)return{err:e.message,status:e.status};throw e}}
   async who(code){code=cleanCode(code);if(code.length!==16)throw new Bad('code',401);const id=(await sha(code)).slice(0,32),[p]=this.q('SELECT id,name,rating,games,saved FROM players WHERE id=?',id);if(!p)throw new Bad('code',401);return p}
-  async join(name,ip){name=cleanName(name);this.limit('join'+ip,8,36e5);const key=name.toLowerCase();if(this.q('SELECT 1 FROM players WHERE key=?',key).length)throw new Bad('taken');
+  async join(name,ip){name=cleanName(name);this.limit('join'+ip,40,36e5);const key=name.toLowerCase();if(this.q('SELECT 1 FROM players WHERE key=?',key).length)throw new Bad('taken');
     const code=rand(16),id=(await sha(code)).slice(0,32);this.q('INSERT INTO players(id,name,key,created) VALUES(?,?,?,?)',id,name,key,Date.now());return{code,name}}
   async me(code,ip){this.limit('me'+ip,60,6e4);const p=await this.who(code),s=season(),[r]=this.q('SELECT pts,wins,battles,daily,strikes FROM scores WHERE season=? AND id=?',s,p.id);return{name:p.name,rating:p.rating,games:p.games,saved:p.saved,season:s,...(r||{pts:0,wins:0,battles:0,daily:0,strikes:0})}}
   async rename(code,name){const p=await this.who(code);name=cleanName(name);this.limit('ren'+p.id,5,864e5);const key=name.toLowerCase();if(this.q('SELECT 1 FROM players WHERE key=? AND id<>?',key,p.id).length)throw new Bad('taken');this.q('UPDATE players SET name=?,key=? WHERE id=?',name,key,p.id);return{name}}
