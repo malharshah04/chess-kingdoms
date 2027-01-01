@@ -1,11 +1,10 @@
 // All interface text, [English, Hindi].
-import {S} from './store.js';
+import {S} from './store.js';import {ONLINE} from './i18n-online.js';
 const D = {
   title:['Chess Kingdoms','शतरंज साम्राज्य'], tag:['Conquer India, one chess battle at a time.','हर शतरंज युद्ध के साथ भारत जीतें।'],
   play:['Play against AI','AI के साथ खेलें'], cont:['Continue war','युद्ध जारी रखें'], story:['Story campaign','कहानी अभियान'],
   daily:['Daily challenge','दैनिक चुनौती'], tutorial:['How to play','कैसे खेलें'], settings:['Settings','सेटिंग्स'], watch:['Watch the story','कहानी देखें'],
   records:['My rank and medals','मेरी पदवी और पदक'], about:['About the game','खेल के बारे में'], back:['Back','वापस'], skip:['Skip','छोड़ें'], next:['Next','आगे'], close:['Close','बंद करें'],
-  friend:['Live battle with a friend','मित्र से लाइव युद्ध'], soon:['Full version','पूरे संस्करण में'],
   setup:['Prepare for war','युद्ध की तैयारी'], chooseK:['Choose your kingdom','अपना राज्य चुनें'], chooseL:['Difficulty','कठिनाई'], rivals:['AI rivals','AI विरोधी'], fog:['Fog of war','युद्ध का कोहरा'],
   fogd:['Far regions stay hidden until you send a spy','दूर के प्रदेश जासूस भेजने तक छिपे रहेंगे'], start:['Start the war','युद्ध शुरू करें'], power:['Power','विशेषता'], overwrite:['This replaces your saved war.','इससे आपका सहेजा हुआ युद्ध हट जाएगा।'],
   turn:['Turn {n}','बारी {n}'], gold:['Gold','सोना'], marches:['Marches','कूच'], hints:['Hints','संकेत'], endturn:['End turn','बारी समाप्त'], menu:['Menu','मेन्यू'], regions:['Regions','प्रदेश'],
@@ -34,9 +33,10 @@ const D = {
   lang:['Language','भाषा'], music:['Music','संगीत'], sfx:['Sound effects','ध्वनि प्रभाव'], voice:['Spoken narration','बोलकर सुनाना'], subs:['Subtitles','सबटाइटल'], subsize:['Subtitle size','सबटाइटल का आकार'], small:['Small','छोटा'], large:['Large','बड़ा'], timer:['Battle clock','युद्ध घड़ी'], tNormal:['Normal','सामान्य'], tRelax:['Double time','दुगना समय'], tOff:['Off','बंद'], board:['Board colours','बोर्ड के रंग'], motion:['Animations','ऐनिमेशन'], coords:['Board letters and numbers','बोर्ड पर अक्षर और अंक'], events:['Random events','अचानक घटनाएँ'], on:['On','चालू'], off:['Off','बंद'],
   nodata:['Your browser has no Hindi voice, so Hindi stays as subtitles.','आपके ब्राउज़र में हिंदी आवाज़ नहीं है, इसलिए हिंदी केवल सबटाइटल में दिखेगी।'], reset:['Erase my progress','मेरी प्रगति मिटाएँ'], resetSure:['Tap again to erase everything','सब मिटाने के लिए फिर दबाएँ'],
   b0:['Lacquer','लाख'], b1:['Forest','वन'], b2:['Peacock','मोर'], 
-  aboutT:['What works now','अभी क्या चलता है'], aboutN:['Coming in the full version','पूरे संस्करण में'], credits:['Credits','आभार'],
+  aboutT:['What is in the game','खेल में क्या है'], credits:['Credits','आभार'],
   practice:['Try a practice battle','अभ्यास युद्ध करें'], promo:['Promote to','क्या बनाएँ'], cap:['Capital','राजधानी'], confirm:['Attack anyway','फिर भी हमला करें'], cancel:['Cancel','रद्द करें'],
 };
+Object.assign(D,ONLINE);
 export const L = () => S.set.lang==='hi' ? 1 : 0;
 export const tr = (p,v) => { let s=Array.isArray(p)?p[L()]:p; if(v) for(const k in v) s=s.replaceAll('{'+k+'}', v[k]); return s; };
 export const t = (k,v) => tr(D[k]||[k,k],v);
