@@ -24,7 +24,6 @@ export default{async fetch(req,env){
       case'PUT progress':return out(await L.run('put',code,body.data));
       case'GET progress':return out(await L.run('get',code,ip));
       case'GET board':return out(await L.run('board',u.searchParams.get('season'),code));
-      case'GET leaderboard.csv':return new Response(await L.csv(u.searchParams.get('season')),{headers:{...H,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'inline; filename="chess-kingdoms-leaderboard.csv"'}});
       case'POST daily/start':return out(await L.run('dailyStart',code,body.day));
       case'POST daily/finish':return out(await L.run('dailyEnd',code,body.day,body.left));
       case'GET games':return json(await L.games());

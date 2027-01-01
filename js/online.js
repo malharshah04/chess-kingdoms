@@ -1,5 +1,5 @@
 // Live battles, the shared map, the leaderboard and the player account.
-import {S,save} from './store.js';import {t,tr,L} from './i18n.js';import {api,API,join,restore,pretty,socket,push} from './net.js';
+import {S,save} from './store.js';import {t,tr,L} from './i18n.js';import {api,join,restore,pretty,socket,push} from './net.js';
 import {RULERS,REGIONS,IDS,HOME,TERRAIN} from './data.js';import {portrait,fort} from './art.js';import {Board} from './board.js';import {Chess} from '../lib/chess.js';
 import {puzzles,puzzleBattle} from './battle.js';import {play,hush} from './audio.js';import {matchRate,tooGood,stop as stopEngine} from './engine.js';
 let U; // {app,$,btn,show,page,toast,home,mapSvg,setBusy,isView,medal}
@@ -81,7 +81,7 @@ export async function board(s=''){U.page(t('board2'),`<p>${t('loading')}</p>`,{}
   const me=b.rows.find(r=>r.me),top=b.rows.slice(0,100);if(me&&me.place>100)top.push(me);
   U.page(t('board2'),`<div class="lbw"><div><div class="lbh"><h2>${sname(b.season)}</h2>${b.seasons.length>1?`<select aria-label="${t('board2')}">${b.seasons.map(x=>`<option value="${x}" ${x===b.season?'selected':''}>${sname(x)}</option>`).join('')}</select>`:''}</div>${b.out?`<p class="warn">${t('outD')}</p>`:me?`<p class="tip">${t('youAre',{n:me.place})}</p>`:''}
   ${top.length?`<table><thead><tr><th>${t('cPlace')}</th><th>${t('cName')}</th><th>${t('cPts')}</th><th class="w">${t('cRate')}</th><th class="w">${t('cWins')}</th><th class="w">${t('cDaily')}</th></tr></thead><tbody>${top.map(r=>`<tr class="${r.me?'me':''}"><td>${r.place}</td><td>${esc(r.name)}</td><td>${r.pts}</td><td class="w">${r.rating}</td><td class="w">${r.wins}</td><td class="w">${r.daily}</td></tr>`).join('')}</tbody></table>`:`<p class="lead">${t('empty')}</p>`}
-  <div class="acts"><a class="btn" href="${API}/leaderboard.csv?season=${b.season}" target="_blank" rel="noopener">${t('csv')}</a>${U.btn(t('account'),'acc','quiet')}</div></div><aside><p>${t('lbD')}</p>${b.champs.length?`<h3>${t('champs')}</h3><ul class="log">${b.champs.map(c=>`<li><b>${esc(c.name)}</b> · ${sname(c.season)} · ${c.pts}</li>`).join('')}</ul>`:''}<h3>${t('fairT')}</h3><p class="dim">${t('fairD')}</p></aside></div>`,{acc:account},'lb');const sl=U.$('select');if(sl)sl.onchange=()=>board(sl.value)}
+  <div class="acts">${U.btn(t('account'),'acc','quiet')}</div></div><aside><p>${t('lbD')}</p>${b.champs.length?`<h3>${t('champs')}</h3><ul class="log">${b.champs.map(c=>`<li><b>${esc(c.name)}</b> · ${sname(c.season)} · ${c.pts}</li>`).join('')}</ul>`:''}<h3>${t('fairT')}</h3><p class="dim">${t('fairD')}</p></aside></div>`,{acc:account},'lb');const sl=U.$('select');if(sl)sl.onchange=()=>board(sl.value)}
 
 /* Daily challenge scores */
 export async function dailyStart(day){if(!S.code)return null;try{await api('POST','/daily/start',{day});return day}catch(e){return null}}

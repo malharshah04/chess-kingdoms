@@ -28,7 +28,7 @@ A strategy game on a map of medieval India. Pick one of 13 rulers, attack your n
 
 - **Live battles with a friend.** Send a link and play a full game, each on your own device. Other people can watch.
 - **Shared map.** All players fight on one map of India for 13 kingdoms. The kingdom with the most regions at the end of the month wins.
-- **Leaderboard.** Monthly seasons, also as a CSV file that anyone can open. There is no sign-in, only a player name.
+- **Leaderboard.** Monthly seasons that everyone can see. There is no sign-in, only a player name.
 - **Fair play.** The server checks every move and clock, and finished live battles are compared with Stockfish.
 - **Secret code.** Type it on another device to get your name, rank, medals and war back.
 - **Puzzle maker.** Set up a position, record the winning moves, check them with Stockfish and share the puzzle as a link.
@@ -107,7 +107,7 @@ The game on your own computer looks for the server at `http://localhost:8787`. W
 2. `npm install`
 3. `npm run dev`
 
-To publish your own server, make a free Cloudflare account and run `npm run deploy`. Then put its address in `API` at the top of `js/net.js`.
+To publish your own server, make a free Cloudflare account (the free plan is enough) and run `npm run deploy`. Then put its address in `API` at the top of `js/net.js`.
 
 **Make more puzzles (optional, needs Node.js 22)**
 

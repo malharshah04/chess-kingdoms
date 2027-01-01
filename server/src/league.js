@@ -27,7 +27,6 @@ export class League extends DurableObject{
     const rows=ok.map(({id,strikes,...r},i)=>({place:i+1,...r,me:id===me||undefined})),seasons=[...new Set([season(),...this.q('SELECT DISTINCT season FROM scores ORDER BY season DESC LIMIT 24').map(r=>r.season)])];
     const champs=seasons.filter(x=>x<season()).slice(0,12).map(x=>({season:x,...(this.q('SELECT p.name,s.pts FROM scores s JOIN players p ON p.id=s.id WHERE season=? AND strikes<? AND pts>0 ORDER BY pts DESC,wins DESC,p.created LIMIT 1',x,LIMIT)[0]||{})})).filter(x=>x.name);
     return{season:s,now:season(),rows,seasons,champs,out:!!me&&all.some(r=>r.id===me&&r.strikes>=LIMIT)}}
-  async csv(s){const b=await this.board(s);return'﻿'+['Place,Name,Season points,Live rating,Wins,Battles,Daily points',...b.rows.map(r=>[r.place,r.name,r.pts,r.rating,r.wins,r.battles,r.daily].join(','))].join('\r\n')+'\r\n'}
   /* Daily challenge: one scored march a day, with the time measured here. */
   dayOk(d){const n=Date.now();if(![today(n-864e5),today(n),today(n+864e5)].includes(d))throw new Bad('day')}
   async dailyStart(code,d){const p=await this.who(code);this.dayOk(d);if(this.q('SELECT 1 FROM daily WHERE day=? AND id=?',d,p.id).length)throw new Bad('played');this.q('INSERT INTO daily VALUES(?,?,NULL,?)',d,p.id,Date.now());return{}}
