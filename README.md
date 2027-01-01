@@ -10,6 +10,10 @@ A strategy game on a map of medieval India. Pick one of 13 rulers, attack your n
 | --- | --- |
 | ![War map](docs/war.jpg) | ![Fort battle](docs/fort-battle.jpg) |
 
+| Shared map | Live battle |
+| --- | --- |
+| ![Shared map](docs/shared-map.jpg) | ![Live battle](docs/live-battle.jpg) |
+
 ## Features
 
 - **War on the map of India.** 25 regions, 2 or 3 AI rivals and four levels: Easy, Normal, Hard and Expert.
