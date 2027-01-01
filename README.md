@@ -86,6 +86,7 @@ There is no framework and no build step. `package.json` lists the extra tools ne
 2. `mkdir out`
 3. `node tools/generate-puzzles.cjs 1 30` runs for 30 minutes. The first number is a seed, so use a new one each time.
 4. `node tools/build-puzzles.cjs` checks every move and rewrites `data/puzzles.json` from the files in `out/`.
+5. `node tools/check-puzzles.cjs` rechecks every puzzle with Stockfish and lists any that have more than one winning move.
 
 `npm run balance` plays 600 wars without graphics to check how hard each level is.
 
@@ -93,7 +94,7 @@ There is no framework and no build step. `package.json` lists the extra tools ne
 
 There is none to set up. Progress, settings and the current war are saved in the browser's local storage, under the key `chess-kingdoms-1`. Clearing the browser's site data erases them.
 
-The 460 puzzles are in `data/puzzles.json`, one per line:
+The 449 puzzles are in `data/puzzles.json`, one per line:
 
 | Field | Meaning |
 | --- | --- |

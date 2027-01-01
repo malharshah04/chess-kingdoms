@@ -36,18 +36,18 @@ function shell(title,foe,extra=''){hush();const o=$('#battle');o.hidden=false;do
 const leave=()=>{$('#battle').hidden=true;$('#battle').innerHTML='';document.body.classList.remove('fighting');hush()};
 const btn=(txt,fn,c='')=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=txt;b.onclick=()=>{play('tap');fn(b)};return b};
 
-function timer(o,total,onEnd){const box=$('.clock',o);if(!total||!clock()){box.hidden=false;$('b',box).textContent=t('untimed');$('i',box).style.width='100%';return{left:()=>total||60,add(){},stop(){}}}
-  let max=total*clock(),left=max,last=performance.now(),dead=false;box.hidden=false;let lastS=-1;
-  const id=setInterval(()=>{const n=performance.now();if(!document.hidden)left-=Math.min(1,(n-last)/1000);last=n;draw();if(left<=0){stop();onEnd()}},200);
+function timer(o,total,onEnd){const box=$('.clock',o);if(!total||!clock()){box.hidden=false;$('b',box).textContent=t('untimed');$('i',box).style.width='100%';return{left:()=>total||60,add(){},stop(){},pause(){}}}
+  let max=total*clock(),left=max,last=performance.now(),dead=false,held=false;box.hidden=false;let lastS=-1;
+  const id=setInterval(()=>{const n=performance.now();if(!document.hidden&&!held)left-=Math.min(1,(n-last)/1000);last=n;draw();if(left<=0){stop();onEnd()}},200);
   const draw=()=>{const s=Math.max(0,Math.ceil(left));$('b',box).textContent=s>99?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):t('seconds',{n:s});$('i',box).style.width=Math.max(0,left/max*100)+'%';box.classList.toggle('low',s<=10);if(s!==lastS&&s<=10&&s>0)play('tick');lastS=s},stop=()=>{if(!dead){dead=true;clearInterval(id)}};draw();
-  return{left:()=>Math.max(0,left/clock()),add(s){left+=s*clock();max=Math.max(max,left);draw()},stop}}
+  return{left:()=>Math.max(0,left/clock()),add(s){left+=s*clock();max=Math.max(max,left);draw()},stop,pause(v){held=v}}}
 
 /* opts: p puzzle, title, foe, time, hints, rooks, shield. Resolves {win,left,hintsUsed,rookUsed,shieldUsed} */
 export function puzzleBattle({p,title,foe,time=80,hints=0,rooks=0,shield=0,train=false}){return new Promise(done=>{
   const side=p.fen.split(' ')[1],line=p.line.split(' '),o=shell(title,foe),task=$('.task',o),acts=$('.acts',o),after=$('.after',o);let i=0,over=false,hu=0,ru=0,su=0,helped=false;
   task.textContent=t(side==='w'?'yourmoveW':'yourmoveB');
   const B=new Board($('#bd'),{fen:p.fen,side,onMove});
-  const T=train?{left:()=>60,add(){},stop(){}}:timer(o,time,()=>finish(false,t('timeout',{b:best()})));
+  const T=train?{left:()=>60,add(){},stop(){},pause(){}}:timer(o,time,()=>finish(false,t('timeout',{b:best()})));
   const best=()=>{const g=new Chess(p.fen);for(let k=0;k<i;k++)g.move(uci(line[k]));return g.move(uci(line[i])).san};
   const bar=()=>{acts.replaceChildren();if(hints-hu>0)acts.append(btn(t('hintB',{n:hints-hu}),()=>{hu++;helped=true;B.hint(line[i].slice(0,2));bar()}));if(rooks-ru>0&&clock()&&!train)acts.append(btn(t('rookB'),()=>{ru++;T.add(20);bar()}));acts.append(btn(t('giveup'),()=>finish(false,t('gaveup',{b:best()})),'quiet'))};bar();B.on=true;
   async function onMove(m){if(over)return;const san=(()=>{const g=new Chess(B.g.fen());return g.move({...m,promotion:m.promotion||'q'})})(),u=m.from+m.to+(m.promotion||''),mate=san.san.includes('#');
@@ -57,8 +57,8 @@ export function puzzleBattle({p,title,foe,time=80,hints=0,rooks=0,shield=0,train
   function finish(win,msg=''){if(over)return;over=true;B.on=false;T.stop();acts.replaceChildren();play(win?'win':'lose');o.firstChild.classList.add(win?'good':'bad');task.textContent=msg;
     const res={win,left:T.left(),hintsUsed:hu,rookUsed:ru,shieldUsed:su,helped};
     after.innerHTML=`<h3></h3><div class="why"><b></b></div>`;$('h3',after).textContent=t(win?'solved':'failed');$('.why b',after).textContent=t('why');for(const s of explain(p)){const q=document.createElement('p');q.textContent=s;$('.why',after).append(q)}
-    const row=document.createElement('div');row.className='acts';let busy=false;row.append(btn(t('go'),()=>{leave();done(res)},'main'),btn(t('showsol'),async()=>{if(busy)return;busy=true;B.load(p.fen);for(const u of line){await wait(900);if(o.hidden)return;B.move(uci(u))}busy=false}));after.append(row);row.firstChild.focus({preventScroll:true});
-    if(!win){busy=true;setTimeout(async()=>{if(o.hidden)return;B.load(p.fen);for(const u of line){await wait(900);if(o.hidden)return;B.move(uci(u))}busy=false},1100)}}
+    const row=document.createElement('div');row.className='acts';let busy=false;row.append(btn(t('go'),()=>{leave();done(res)},'main'),btn(t('showsol'),async()=>{if(busy)return;busy=true;B.load(p.fen);for(const u of line){await wait(900);if(!B.el.isConnected)return;B.move(uci(u))}busy=false}));after.append(row);row.firstChild.focus({preventScroll:true});
+    if(!win){busy=true;setTimeout(async()=>{if(!B.el.isConnected)return;B.load(p.fen);for(const u of line){await wait(900);if(!B.el.isConnected)return;B.move(uci(u))}busy=false},1100)}}
   window.__battle={B,line,idx:()=>i};
 })}
 
@@ -79,7 +79,7 @@ export function fortBattle({ruler,level,army={n:0,b:0,q:0},title}){return new Pr
   acts.append(btn(t('giveup'),()=>finish(false,'bGive'),'quiet'));task.textContent=t('yourturn');stat();B.on=true;say(tr(LINES.hi[Object.keys(RULERS).indexOf(ruler)%3],{n:name}),name);
   function check(){const g=B.g;if(g.isCheckmate()){finish(g.turn()==='b',g.turn()==='b'?'bMate':'bLost',g.turn()==='b');return true}if(g.isDraw()){finish(false,'bStale');return true}
     if(g.turn()==='w'&&g.moveNumber()>MAXM){const w=diff(g)>=2;finish(w,w?'bMat':'bDraw');return true}}
-  async function onMove(m){if(over||!B.move(m))return;B.on=false;stat();if(check())return;task.textContent=t('thinking',{n:name});const t0=Date.now(),r=await ask({fen:B.g.fen(),level:LEVELS[level].bot,style:R.style});await wait(Math.max(0,550-(Date.now()-t0)));if(over)return;B.move(r);stat();if(check())return;task.textContent=t('yourturn');B.on=true}
+  async function onMove(m){if(over||!B.move(m))return;B.on=false;T.pause(true);stat();if(check())return;task.textContent=t('thinking',{n:name});const t0=Date.now(),r=await ask({fen:B.g.fen(),level:LEVELS[level].bot,style:R.style});await wait(Math.max(0,550-(Date.now()-t0)));if(over)return;B.move(r);stat();if(check())return;task.textContent=t('yourturn');T.pause(false);B.on=true}
   function finish(win,k,mate=false){if(over)return;over=true;B.on=false;T.stop();acts.replaceChildren();play(win?'win':'lose');o.firstChild.classList.add(win?'good':'bad');task.textContent=t(k);rule.remove();
     after.innerHTML='<h3></h3>';$('h3',after).textContent=t(win?'solved':'failed');after.append(btn(t('go'),()=>{leave();done({win,mate,left:T.left()})},'main'));const q=LINES[win?'win':'lose'];say(tr(q[Math.random()*q.length|0]),name)}
   window.__battle={B,finish};

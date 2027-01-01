@@ -5,16 +5,16 @@ import * as W from './war.js';import {portrait,fort,terrain,seaMarks,scene,story
 import {loadPuzzles,puzzles,pick,puzzleBattle,fortBattle} from './battle.js';import {wake,vol,play,say,hush,hasHindi} from './audio.js';
 const app=document.getElementById('app'),$=(s,e=app)=>e.querySelector(s),$$=(s,e=app)=>[...e.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms));
 const btn=(k,a,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${k}</button>`,rn=k=>tr(RULERS[k].n),gn=i=>tr(REGIONS[i].n),who=(w,k)=>k===w.me?t('you'):rn(k);
-let sel=null,acts={},view='home',busy=false,args=[];
+let replaying=false,sel=null,acts={},view='home',busy=false,args=[];
 document.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;const[a,...v]=b.dataset.a.split(':');play('tap');acts[a]?.(...v,b)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 function show(name,html,A={},c=''){view=name;acts={home,...A};app.className=name+' '+c;app.innerHTML=html;document.documentElement.lang=S.set.lang;document.body.classList.toggle('still',!S.set.motion);scrollTo(0,0);$('.page')?.scrollTo(0,0)}
 const page=(title,body,A,c='',back='home')=>show(c||'pg',`<div class="page"><header class="top">${btn(t('back'),back,'quiet')}<h1>${title}</h1></header>${body}</div>`,A,c);
-const tq=[];let tb=false;
-// One message at a time, so they never cover the screen
-function toast(msg,c=''){tq.push([msg,c]);if(!tb)nextToast()}
-function nextToast(){const q=tq.shift();tb=!!q;if(!q)return;const d=document.createElement('div');d.className='toast '+q[1];d.textContent=q[0];document.getElementById('toasts').append(d);setTimeout(()=>{d.remove();nextToast()},tq.length?1500:2800)}
+const tq=[];let tb=null;
+// One message at a time, so they never cover the screen. Answers to a button press jump the queue.
+function toast(msg,c=''){if(c)tq.push([msg,c]);else{tq.unshift([msg,c]);if(tb){clearTimeout(tb.id);tb.d.remove();tb=null}}if(!tb)nextToast()}
+function nextToast(){tb=null;if(!tq.length)return;if(document.body.classList.contains('fighting')){tb={d:document.createElement('i'),id:setTimeout(nextToast,400)};return}const q=tq.shift();const d=document.createElement('div');d.className='toast '+q[1];d.textContent=q[0];document.getElementById('toasts').append(d);tb={d,id:setTimeout(()=>{d.remove();nextToast()},tq.length?1500:2800)}}
 
 /* Rank and medals */
 const title=x=>TITLES.filter(r=>x>=r[0]).pop(),tn=r=>r[1+L()];
@@ -62,7 +62,7 @@ const targetsOf=(w,f)=>IDS.filter(i=>w.L[i].o!==w.me&&W.routes(w,i).some(r=>!f||
 function war(){const w=S.war;if(!w)return home();if(w.over)return ending();const me=w.K[w.me],own=sel&&w.L[sel].o===w.me,tg=w.marches>0?targetsOf(w,own?sel:null):[];
   const y=$('.panel')?.scrollTop||0;
   show('war',`<div class="sea">${mapSvg(w,{targets:tg})}</div><div class="hud"><div class="res"><b class="coin">${me.gold}</b><small>${t('gold')} +${W.income(w,w.me)}</small></div><div class="res"><b>${w.marches}</b><small>${t('marches')}</small></div><div class="res"><b>${W.mine(w).length}<i>/25</i></b><small>${t('regions')}</small></div><div class="res"><b>${w.hints}</b><small>${t('hints')}</small></div><button class="btn quiet" data-a="home">${t('menu')}</button></div>
-  <aside class="panel"><p class="tip">${t(w.marches<1?'tip2':own&&tg.length?'tip1':'tip0')}</p>${sel?regionCard(w,sel):''}${kingdoms(w)}${army(w)}<section><h3>${t('log')}</h3><ul class="log">${w.log.slice(0,6).map(l=>`<li>${news(w,l)}</li>`).join('')||`<li>${t('turn',{n:1})}</li>`}</ul></section></aside>
+  <aside class="panel">${sel&&!own&&w.marches>0?'':`<p class="tip">${t(w.marches<1?'tip2':own&&tg.length?'tip1':'tip0')}</p>`}${sel?regionCard(w,sel):''}${kingdoms(w)}${army(w)}<section><h3>${t('log')}</h3><ul class="log">${w.log.slice(0,6).map(l=>`<li>${news(w,l)}</li>`).join('')||`<li>${t('turn',{n:1})}</li>`}</ul></section></aside>
   <div class="foot"><span>${t('turn',{n:w.turn})} · ${tr(LEVELS[w.level].n)}</span>${btn(t('endturn'),'end','main')}</div><div class="modal" hidden></div>`,
   {r:i=>{sel=sel===i?null:i;war();if(sel&&innerWidth<860)$('.panel').scrollTop=0},
    rec:()=>{me.gold-=20;w.L[sel].tr+=5;play('coin');upd()},
@@ -108,7 +108,7 @@ async function endTurn(){const w=S.war;busy=true;sel=null;const{raids,ev}=W.riva
 
 function ending(fresh){const w=S.war,win=w.over==='win';if(fresh){W.snap(w);save();play(win?'win':'lose');if(win){medal('war');if(w.level>1)medal('hard');gain(150+w.level*75)}say(t(win?'victory':'defeat'))}
   page(t(win?'victory':'defeat'),`<div class="ending">${portrait(w.me)}<p>${t('warstats',{t:w.turn,w:w.won,l:w.lost})}</p><div class="sea">${mapSvg(w,{own:w.hist[w.hist.length-1]})}</div><p class="tl"></p><div class="acts">${btn(t('replay'),'replay','main')}${btn(t('again'),'setup')}${btn(t('home'),'home','quiet')}</div></div>`,
-  {setup,replay:async()=>{const me=view;for(let n=0;n<w.hist.length;n++){const s=$('.ending .sea');if(!s||view!==me)return;s.innerHTML=mapSvg(w,{own:w.hist[n]});$('.tl').textContent=t('turn',{n:n+1});play('move');await wait(650)}}},'endp')}
+  {setup,replay:async()=>{if(replaying)return;replaying=true;try{const me=view;for(let n=0;n<w.hist.length;n++){const s=$('.ending .sea');if(!s||view!==me)return;s.innerHTML=mapSvg(w,{own:w.hist[n]});$('.tl').textContent=t('turn',{n:n+1});play('move');await wait(650)}}finally{replaying=false}}},'endp')}
 
 /* Story campaign */
 function story(){page(t('story'),`<ol class="chapters">${CHAPTERS.map((c,i)=>`<li><button data-a="ch:${i}" ${i>S.story?'disabled':''} style="--k:${RULERS[c.r].c}">${portrait(c.r)}<span><small>${t('chapter',{n:i+1})}${i<S.story?' · '+t('done'):i>S.story?' · '+t('locked'):''}</small><b>${tr(c.n)}</b><small>${tr(c.idea)}</small></span></button></li>`).join('')}</ol>`,{ch:i=>chapter(+i)},'story')}
