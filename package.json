@@ -1,0 +1,17 @@
+{
+  "name": "chess-kingdoms",
+  "version": "1.0.0",
+  "description": "Conquer a map of medieval India, one chess battle at a time.",
+  "author": "Malhar Shah",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "balance": "node tools/balance.mjs"
+  },
+  "devDependencies": {
+    "@svg-maps/india": "2.0.0",
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.2"
+  }
+}
