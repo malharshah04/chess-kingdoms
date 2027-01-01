@@ -2,9 +2,9 @@
 import {S} from './store.js';
 const D = {
   title:['Chess Kingdoms','शतरंज साम्राज्य'], tag:['Conquer India, one chess battle at a time.','हर शतरंज युद्ध के साथ भारत जीतें।'],
-  preview:['Preview','पूर्वावलोकन'], play:['Play against AI','AI के साथ खेलें'], cont:['Continue war','युद्ध जारी रखें'], story:['Story campaign','कहानी अभियान'],
+  play:['Play against AI','AI के साथ खेलें'], cont:['Continue war','युद्ध जारी रखें'], story:['Story campaign','कहानी अभियान'],
   daily:['Daily challenge','दैनिक चुनौती'], tutorial:['How to play','कैसे खेलें'], settings:['Settings','सेटिंग्स'], watch:['Watch the story','कहानी देखें'],
-  records:['My rank and medals','मेरी पदवी और पदक'], about:['About this preview','इस पूर्वावलोकन के बारे में'], back:['Back','वापस'], skip:['Skip','छोड़ें'], next:['Next','आगे'], close:['Close','बंद करें'],
+  records:['My rank and medals','मेरी पदवी और पदक'], about:['About the game','खेल के बारे में'], back:['Back','वापस'], skip:['Skip','छोड़ें'], next:['Next','आगे'], close:['Close','बंद करें'],
   friend:['Live battle with a friend','मित्र से लाइव युद्ध'], soon:['Full version','पूरे संस्करण में'],
   setup:['Prepare for war','युद्ध की तैयारी'], chooseK:['Choose your kingdom','अपना राज्य चुनें'], chooseL:['Difficulty','कठिनाई'], rivals:['AI rivals','AI विरोधी'], fog:['Fog of war','युद्ध का कोहरा'],
   fogd:['Far regions stay hidden until you send a spy','दूर के प्रदेश जासूस भेजने तक छिपे रहेंगे'], start:['Start the war','युद्ध शुरू करें'], power:['Power','विशेषता'], overwrite:['This replaces your saved war.','इससे आपका सहेजा हुआ युद्ध हट जाएगा।'],
