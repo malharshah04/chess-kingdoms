@@ -24,7 +24,6 @@ A strategy game on a map of medieval India. Pick one of 13 rulers, attack your n
 - **Learning.** After every puzzle the game shows the right moves and explains why they work.
 - **Story campaign.** 10 chapters, each teaching one chess idea.
 - **Daily challenge.** The same five-region march for everyone each day.
-> The game server is being set up. Live battles, the shared map, the leaderboard and the secret code will appear in the menu when it is running.
 
 - **Live battles with a friend.** Send a link and play a full game, each on your own device. Other people can watch.
 - **Shared map.** All players fight on one map of India for 13 kingdoms. The kingdom with the most regions at the end of the month wins.

@@ -1,6 +1,6 @@
 // Talks to the online server. The secret code stays in this browser and is the only key to the account.
 import {S,save,onSave} from './store.js';
-export const API=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:8787':'';
+export const API=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:8787':'https://chess-kingdoms.shahmalhar3.workers.dev';
 // Without an address the online parts stay hidden.
 export const ONLINE=!!API;
 const OWN=['code','name','synced','dirty','set'];
